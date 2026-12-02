@@ -397,6 +397,52 @@ ion-refresher-content {
   animation: hp-pop 0.35s $ease-back;
 }
 
+/* ---------- Filter tabs (All / Unread / Read) ---------- */
+
+.hp-tabs {
+  display: flex;
+  gap: 4px;
+  margin: 10px 16px 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: #f1f4f2;
+}
+
+.hp-tab {
+  flex: 1;
+  height: 34px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: $muted;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  transition: background 0.2s $ease-out, color 0.2s $ease-out;
+
+  &--active {
+    background: #fff;
+    color: $ink;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  }
+}
+
+/* ---------- 24h window pill (Expired / timer) ---------- */
+
+.hp-window {
+  flex: 0 0 auto;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+
+  &--expired { background: #fdecec; color: $error; }
+  &--ok { background: $green-tint; color: $green-deep; }
+  &--warn { background: #fff4d6; color: #b36b00; }
+}
+
 /* ---------- Swipe delete ---------- */
 
 .hp-delete {

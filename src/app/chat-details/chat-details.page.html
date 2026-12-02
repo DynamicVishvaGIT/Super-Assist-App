@@ -725,16 +725,23 @@
     </div>
   </div>
   -->
+  <!-- OLD v3 (before Phase 4):
   <div class="expired-footer" *ngIf="showTemplateOnlyFooter">
     <div class="expired-info">
       ⚠️ This chat has expired. After 24 hours of inactivity,
       only WhatsApp template messages can be sent.
     </div>
-    <!-- restored from the original code (was commented out): -->
-    <button type="button" class="expired-template-btn" (click)="goToTemplate()">
-      <ion-icon name="document-text-outline"></ion-icon>
-      <span>Select Template</span>
-    </button>
+  </div>
+  -->
+  <!-- Phase 4: input is hidden above (showTemplateOnlyFooter); show the red bar + Select Template -->
+  <div class="expired-footer" *ngIf="showTemplateOnlyFooter">
+    <div class="expired-bar">
+      <span class="expired-bar-icon"><ion-icon name="timer-outline"></ion-icon></span>
+      <span class="expired-bar-text">24-hour window expired. Use an approved template.</span>
+      <!-- Select Template button - commented out for now
+      <button type="button" class="expired-bar-btn" (click)="goToTemplate()">Select Template</button>
+      -->
+    </div>
   </div>
 </ion-footer>
 

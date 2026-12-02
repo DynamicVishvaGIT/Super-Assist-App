@@ -152,21 +152,31 @@ readonly emojiList: string[] = [
     // this.checkConversationWindow(this.chat.last_in_message_at);
   }
 
+  private windowTimer: any;
+
   ngOnInit() {
     // Subscribe once
     this.subscribeToWebSocket();
+    // Re-check the 24h window every 30s so the expired bar appears while the chat is open
+    this.windowTimer = setInterval(() => {
+      if (this.chat) { this.checkConversationWindow(this.chat.last_in_message_at); }
+    }, 30000);
     this.router.events.pipe(
       filter((event): event is NavigationEnd => event instanceof NavigationEnd)
     ).subscribe((event: NavigationEnd) => {
       if (event.url === '/chat-details') {
         const nav = this.router.getCurrentNavigation();
-        this.chat = nav?.extras?.state?.['chat'];
+        // OLD: this.chat = nav?.extras?.state?.['chat'];
+        // Coming back from select-template there is no router state; keep the chat we already have
+        const stateChat = nav?.extras?.state?.['chat'];
+        if (stateChat) { this.chat = stateChat; }
         if(this.chat){
           this.contactName = this.chat.contacts__name ||''  ;
           this.isOtherTyping = false;
           this.isTypingSent = false;
         }
         console.log(this.chat);
+        if (!this.chat) { return; }
         this.checkConversationWindow(this.chat.last_in_message_at);
         this.userService.currentUser$.subscribe(user => {
         if (user) {
@@ -378,6 +388,7 @@ private handleWebSocketEvent(event: any): void {
   // }
 
   ngOnDestroy(): void {
+    if (this.windowTimer) { clearInterval(this.windowTimer); }
     clearTimeout(this.typingTimer);
     this.isOtherTyping = false;
     this._unsubscribeAll.next(null);
@@ -397,6 +408,11 @@ private handleWebSocketEvent(event: any): void {
         console.log('Message Response', response);
         this.recipientNo = response.recipient_no || '';
         this.messages = this.normalizeMessages(response.data || []);
+        // OLD: this.checkConversationWindow(this.chat?.last_in_message_at);
+        // Use the fresh value if the API returns one, so a new customer message re-opens the window
+        if (response?.last_in_message_at && this.chat) {
+          this.chat.last_in_message_at = response.last_in_message_at;
+        }
         this.checkConversationWindow(
           this.chat?.last_in_message_at
         );
@@ -1817,7 +1833,8 @@ ionViewWillLeave() {
   }
 }
 onBack() {console.log(this.chat);
-  if(this.chat!==null){
+  // OLD: if(this.chat!==null){  (threw when chat was undefined, so Back did nothing)
+  if(this.chat){
     if(this.chat.routeURL=='contact'){
       this.router.navigateByUrl('contact-list');
     }

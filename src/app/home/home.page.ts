@@ -26,7 +26,14 @@ export class HomePage implements OnInit, OnDestroy {
   filteredChats: any = [];
   searchText: string = '';
   allChats: any[] = []; 
-  activeFilter: string = ''; // 'all' | 'unread' | 'favorites'
+  activeFilter: string = ''; // 'all' | 'unread' | 'read' | 'favorites' ('' behaves like 'all')
+
+  // ---- 24-hour reply window timer ----
+  /** Current time (ms). Refreshed every 30s so the Expired / timer labels stay live. */
+  now: number = Date.now();
+  private windowTimer: any;
+  private readonly WINDOW_MS = 24 * 60 * 60 * 1000;
+  private readonly WARN_MS = 5 * 60 * 60 * 1000;
   
   county_list: any = [];
   // showModal = false;
@@ -82,6 +89,9 @@ export class HomePage implements OnInit, OnDestroy {
     });
     // WebSocket subscription
     this.subscribeToWebSocket();
+
+    // Refresh 'now' every 30s so the 24h timer / Expired labels update
+    this.windowTimer = setInterval(() => { this.now = Date.now(); }, 30000);
 
     this.router.events.pipe(
       filter((event): event is NavigationEnd => event instanceof NavigationEnd)
@@ -180,6 +190,7 @@ export class HomePage implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    if (this.windowTimer) { clearInterval(this.windowTimer); }
     this._unsubscribeAll.next(null);
     this._unsubscribeAll.complete();
   }
@@ -200,12 +211,15 @@ export class HomePage implements OnInit, OnDestroy {
     if (value) {
       result = result.filter(chat =>
         (chat.contacts__name || '').toLowerCase().includes(value) ||
+        (chat.contacts__wa_id || '').toString().toLowerCase().includes(value) ||
         (chat.last_message_text || '').toLowerCase().includes(value)
       );
     }
 
     if (this.activeFilter === 'unread') {
       result = result.filter(chat => (chat.unread_count || 0) > 0);
+    } else if (this.activeFilter === 'read') {
+      result = result.filter(chat => (chat.unread_count || 0) === 0);
     } else if (this.activeFilter === 'favorites') {
       result = result.filter(chat => chat.pinned === true);
     }
@@ -215,6 +229,11 @@ export class HomePage implements OnInit, OnDestroy {
 
   get unreadCount(): number {
     return this.allChats.filter(chat => (chat.unread_count || 0) > 0).length;
+  }
+
+  /** Number of chats with no unread messages (Read tab) */
+  get readCount(): number {
+    return this.allChats.filter(chat => (chat.unread_count || 0) === 0).length;
   }
 
   get favoriteCount(): number {
@@ -337,7 +356,7 @@ export class HomePage implements OnInit, OnDestroy {
     return this.avatarPalette[Math.abs(hash) % this.avatarPalette.length];
   }
 
-  /** WhatsApp-style time: today -> 03:45 PM, Yesterday, weekday, then dd/MM/yy */
+  /** WhatsApp Web-style time (from last_message_at): today -> 3:55 PM, Yesterday, Wed, then 07/11/2026 */
   formatChatTime(value: any): string {
     if (!value) { return ''; }
     const date = new Date(value);
@@ -348,13 +367,51 @@ export class HomePage implements OnInit, OnDestroy {
     const pad = (n: number) => (n < 10 ? '0' + n : '' + n);
     if (days <= 0) {
       const h = date.getHours() % 12 || 12;
-      return `${pad(h)}:${pad(date.getMinutes())} ${date.getHours() < 12 ? 'AM' : 'PM'}`;
+      return `${h}:${pad(date.getMinutes())} ${date.getHours() < 12 ? 'AM' : 'PM'}`;
     }
     if (days === 1) { return 'Yesterday'; }
     if (days < 7) {
-      return ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][date.getDay()];
+      return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][date.getDay()];
     }
-    return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${String(date.getFullYear()).slice(-2)}`;
+    return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()}`;
+  }
+
+  // OLD formatChatTime (padded hour, full weekday names, 2-digit year) - replaced by the version above
+  // formatChatTime(value: any): string {
+  //   ... if (days <= 0) return `${pad(h)}:${pad(min)} AM/PM`; if (days < 7) return full weekday name;
+  //   ... return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${String(date.getFullYear()).slice(-2)}`;
+  // }
+
+  /**
+   * 24h reply window state for a chat.
+   * timeLeft = last_in_message_at + 24h - now
+   *  - null / <= 0  -> Expired (red)
+   *  - last 5 hours -> yellow, otherwise green
+   */
+  getWindowState(chat: any): { expired: boolean; label: string; level: 'expired' | 'warn' | 'ok' } {
+    const last = chat?.last_in_message_at ? new Date(chat.last_in_message_at).getTime() : NaN;
+    if (isNaN(last)) { return { expired: true, label: 'Expired', level: 'expired' }; }
+    const left = last + this.WINDOW_MS - this.now;
+    if (left <= 0) { return { expired: true, label: 'Expired', level: 'expired' }; }
+    const totalMin = Math.floor(left / 60000);
+    const h = Math.floor(totalMin / 60);
+    const m = totalMin % 60;
+    return {
+      expired: false,
+      label: `⏱ ${h}h ${m}m`,
+      level: left <= this.WARN_MS ? 'warn' : 'ok'
+    };
+  }
+
+  /** Last message preview; template placeholders {{1}}, {{2}} are filled from last_msg_body_vars (comma separated) */
+  getPreviewText(chat: any): string {
+    const text: string = chat?.last_message_text || '';
+    const raw = chat?.last_msg_body_vars;
+    if (!raw || !text) { return text; }
+    const vars: string[] = Array.isArray(raw)
+      ? raw.map((v: any) => String(v).trim())
+      : String(raw).split(',').map(v => v.trim());
+    return text.replace(/\{\{\s*(\d+)\s*\}\}/g, (m, n) => vars[+n - 1] ?? m);
   }
 
   badgeText(count: number): string {
@@ -405,6 +462,10 @@ export class HomePage implements OnInit, OnDestroy {
   }
 
   goToChatDetails(chat: any) { console.log(chat)
+    // Opening the chat calls message_list, which resets the server count; mirror that locally right away
+    chat.unread_count = 0;
+    this.allChats = [...this.allChats];
+    this.applyFilters();
     chat['routeURL']= 'home';
     this.router.navigate(['/chat-details'], {
       state: { chat: chat }

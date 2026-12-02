@@ -37,7 +37,7 @@
     <div class="hp-search">
       <ion-icon name="search-outline" class="hp-search-icon"></ion-icon>
       <ion-input
-        placeholder="Search chats"
+        placeholder="Search name, number or message"
         [(ngModel)]="searchText"
         (ionInput)="filterChats()">
       </ion-input>
@@ -49,6 +49,19 @@
         aria-label="Clear search">
         <ion-icon name="close-circle"></ion-icon>
       </button>
+    </div>
+
+    <!-- FILTER TABS: All / Unread (n chats) / Read -->
+    <div class="hp-tabs" role="tablist">
+      <button type="button" class="hp-tab" role="tab"
+        [class.hp-tab--active]="!activeFilter || activeFilter === 'all'"
+        (click)="setFilter('all')">All</button>
+      <button type="button" class="hp-tab" role="tab"
+        [class.hp-tab--active]="activeFilter === 'unread'"
+        (click)="setFilter('unread')">Unread<span *ngIf="unreadCount > 0"> ({{ unreadCount }})</span></button>
+      <button type="button" class="hp-tab" role="tab"
+        [class.hp-tab--active]="activeFilter === 'read'"
+        (click)="setFilter('read')">Read</button>
     </div>
   </div>
 
@@ -109,10 +122,13 @@
             </div>
             <div class="hp-line2">
               <span class="hp-msg" [class.hp-unread]="chat.unread_count > 0">
-                {{ chat.last_message_text }}
+                {{ getPreviewText(chat) }}
               </span>
               <span class="hp-badge" *ngIf="chat.unread_count > 0">
                 {{ badgeText(chat.unread_count) }}
+              </span>
+              <span class="hp-window" [ngClass]="'hp-window--' + getWindowState(chat).level">
+                {{ getWindowState(chat).label }}
               </span>
             </div>
           </div>

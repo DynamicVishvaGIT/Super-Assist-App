@@ -1003,6 +1003,55 @@ ion-footer.cd-footer {
   line-height: 20px;
 }
 
+.expired-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid #f5c6c6;
+  border-radius: 14px;
+  background: #fdecec;
+}
+
+.expired-bar-icon {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #f9d4d4;
+  color: #e5383b;
+
+  ion-icon { font-size: 18px; }
+}
+
+.expired-bar-text {
+  flex: 1;
+  min-width: 0;
+  color: #4b2a2a;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.expired-bar-btn {
+  flex: 0 0 auto;
+  height: 38px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: #1f2d3d;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  font-family: inherit;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.15s ease;
+
+  &:active { transform: scale(0.96); }
+}
+
 .expired-template-btn {
   margin-top: 10px;
   width: 100%;
