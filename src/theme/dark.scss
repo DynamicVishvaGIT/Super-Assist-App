@@ -1,0 +1,28 @@
+/* Dark theme: Ionic variables and hand-written fixes. Page colours are in dark.generated.css. */
+html.sa-dark {
+  color-scheme: dark;
+  --ion-background-color: #12191d;
+  --ion-background-color-rgb: 18, 25, 29;
+  --ion-text-color: #e9edef;
+  --ion-text-color-rgb: 233, 237, 239;
+  --ion-item-background: #12191d;
+  --ion-card-background: #1b252b;
+  --ion-toolbar-background: #12191d;
+  --ion-tab-bar-background: #12191d;
+  --ion-border-color: #28353d;
+  --ion-overlay-background-color: #000000;
+  --ion-color-step-50: #182126;
+
+  body { background: #12191d; }
+
+  ion-alert, ion-action-sheet, ion-popover, ion-loading, ion-picker {
+    --background: #1b252b;
+  }
+  ion-alert .alert-title, ion-alert .alert-message, ion-loading .loading-content { color: #e9edef; }
+
+  /* selected segment must be lighter than its track */
+  app-home .hp-tab.hp-tab--active { background-color: #2f3f48 !important; color: #ffffff !important; }
+
+  /* AI button keeps readable strokes */
+  app-home .hp-ai-btn .hp-ai-grey, app-home .hp-ai-btn .hp-ai-dots-grey { stroke: #c9d0d6 !important; }
+}

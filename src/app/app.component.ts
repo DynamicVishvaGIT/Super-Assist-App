@@ -1,3 +1,4 @@
+import { Theme } from './theme'; // light / dark / default
 import { Component, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { StatusBar } from '@awesome-cordova-plugins/status-bar/ngx';
@@ -42,7 +43,7 @@ export class AppComponent {
   device_type:any;
 
   
-  constructor(private platform: Platform,private userService: User,private apiService:Api,private commonService:Common,private appVersion:AppVersion,
+  constructor(theme: Theme, private platform: Platform,private userService: User,private apiService:Api,private commonService:Common,private appVersion:AppVersion,
     public router:Router,public modalController: ModalController, private menuCtrl: MenuController, private statusBar: StatusBar, private alertCtrl:AlertController,
      private toastController: ToastController,private keyboard: Keyboard, private location: Location, private inAppBrowser:InAppBrowser, private chatWebSocket: ChatWebsocket) {
     this.selectedPath = window.location.pathname;
@@ -178,6 +179,7 @@ export class AppComponent {
       }
     });
     const confirm = await this.alertCtrl.create({
+      cssClass: ['sa-swal', 'sa-swal--update'],
       header: 'Update App',
       message: app_data.message,
       backdropDismiss: app_data.update_type === 'soft', // Prevent closing for 'hard' updates

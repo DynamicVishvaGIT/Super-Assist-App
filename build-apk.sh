@@ -33,13 +33,23 @@ if [ -d plugins/cordova-plugin-splashscreen ] || grep -q "cordova-plugin-splashs
   rm -rf platforms/android plugins/cordova-plugin-splashscreen
 fi
 
-# 1. Web build -> www
-npx ng build --configuration production
+# OLD (plain ng build never added cordova.js, so no native plugin worked in the APK):
+# # 1. Web build -> www
+# npx ng build --configuration production
+# # 2. Native project
+# if [ ! -d platforms/android ]; then
+#   cordova platform add android
+# fi
+# cordova prepare android
 
-# 2. Native project
+# 1. Native project (must exist first: the web build copies cordova.js from it)
+mkdir -p www
 if [ ! -d platforms/android ]; then
   cordova platform add android
 fi
+
+# 2. Web build with the Cordova bridge (same builder that "ionic cordova build" uses)
+npx ng run app:ionic-cordova-build:production --platform=android
 cordova prepare android
 
 # 3. APK

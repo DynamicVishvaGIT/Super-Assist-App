@@ -9,7 +9,7 @@
   <ion-toolbar>
     <div class="sp-header-row">
       <h1 class="sp-title">Settings</h1>
-      <ion-button fill="clear" class="menu-dots-btn" (click)="presentMenuOptions()" aria-label="Options">
+      <ion-button fill="clear" class="menu-dots-btn" (click)="presentMenuOptions($event)" aria-label="Options" aria-haspopup="menu">
         <ion-icon name="ellipsis-vertical"></ion-icon>
       </ion-button>
     </div>
@@ -79,6 +79,20 @@
     </div>
 
     <!-- ================= MENU CARD (items 3, 4, 5) ================= -->
+    <!-- APPEARANCE: light / dark / default (follows the phone) -->
+    <div class="sp-card sp-card--theme">
+      <div class="sp-theme-title">APPEARANCE</div>
+      <div class="sp-theme" role="radiogroup" aria-label="Theme">
+        <button type="button" class="sp-theme-opt" role="radio" *ngFor="let option of themeOptions"
+          [class.sp-theme-opt--active]="theme.mode === option.mode"
+          [attr.aria-checked]="theme.mode === option.mode"
+          (click)="theme.set(option.mode)">
+          <ion-icon [name]="option.icon"></ion-icon>
+          <span>{{ option.label }}</span>
+        </button>
+      </div>
+    </div>
+
     <div class="sp-card sp-card--menu">
       <div class="option-item" (click)="openHelpCentre()">
         <div class="option-left">
@@ -139,8 +153,29 @@
 </ion-content>
 
 
-<!-- ================= ⋮ OPTIONS BOTTOM SHEET (custom, animated) =================
-     Same content as the old action sheet: "Options", "Logout", "Cancel". -->
+<!-- ================= ⋮ OPTIONS DROPDOWN (opens under the dots) ================= -->
+<div class="sp-menu-layer" *ngIf="showMenuSheet" [class.closing]="menuClosing">
+  <div class="sp-menu-backdrop" (click)="closeMenuSheet()"></div>
+
+  <div class="sp-menu" role="menu" aria-label="Options" [style.top.px]="menuTop">
+    <div class="sp-menu-user">
+      <span class="sp-menu-avatar">
+        <ng-container *ngIf="myProfileData.full_name">{{ getInitials(myProfileData.full_name) }}</ng-container>
+        <ion-icon name="person" *ngIf="!myProfileData.full_name"></ion-icon>
+        <img [src]="currentUser.BUSINESS_LOGO" *ngIf="currentUser?.BUSINESS_LOGO" alt="" onerror="this.style.display='none'">
+      </span>
+      <span class="sp-menu-who">
+        <b>{{ myProfileData.full_name || currentUser?.FULL_NAME || 'My account' }}</b>
+        <em class="sp-menu-role" *ngIf="roleLabel">{{ roleLabel }}</em>
+      </span>
+    </div>
+    <button type="button" class="sp-menu-item danger" role="menuitem" (click)="onMenuLogout()">
+      <span class="sp-menu-ico"><ion-icon name="log-out-outline"></ion-icon></span> Logout
+    </button>
+  </div>
+</div>
+
+<!-- OLD OPTIONS BOTTOM SHEET (replaced by the dropdown above)
 <div
   class="sp-sheet-layer"
   *ngIf="showMenuSheet"
@@ -167,6 +202,7 @@
     </button>
   </div>
 </div>
+-->
 
 
 <!-- =====================================================================

@@ -114,6 +114,41 @@
     <!-- GROUPS -->
     <!-- ========================================= -->
 
+    <!-- CUSTOMER DETAILS -->
+    <div class="cd-block">
+      <div class="cd-label">CUSTOMER DETAILS</div>
+
+      <div class="cd-row" *ngIf="contact?.email">
+        <ion-icon name="mail-outline"></ion-icon><span>{{ contact.email }}</span>
+      </div>
+      <div class="cd-row" *ngIf="country">
+        <ion-icon name="location-outline"></ion-icon><span>{{ country }}</span>
+      </div>
+      <div class="cd-row" *ngIf="customerSince">
+        <ion-icon name="calendar-outline"></ion-icon><span>Customer Since {{ customerSince.replace('Customer Since ', '') }}</span>
+      </div>
+
+      <button type="button" class="cd-add" (click)="openAddToGroup()">
+        <ion-icon name="person-add-outline"></ion-icon> Add to group
+      </button>
+
+      <div class="cd-card">
+        <div class="cd-card-head">
+          <ion-icon name="people-outline"></ion-icon> Groups
+          <span class="cd-count" *ngIf="shownGroups.length">{{ shownGroups.length }}</span>
+        </div>
+        <div class="cd-pills" *ngIf="shownGroups.length">
+          <span class="cd-pill" *ngFor="let group of shownGroups; let i = index" [attr.data-c]="i % 5">
+            <i></i>{{ group }}
+          </span>
+        </div>
+        <p class="cd-empty" *ngIf="!shownGroups.length">
+          {{ groupsLoading ? 'Loading groups...' : 'This contact is not assigned to any group.' }}
+        </p>
+      </div>
+    </div>
+
+    <!-- old groups chips
     <div
       class="section-block"
       *ngIf="contact.groups?.length"
@@ -138,6 +173,7 @@
       </div>
 
     </div>
+    -->
 
  <div class="section-divider"></div>
   <div class="section-block">
@@ -384,6 +420,14 @@
 
 </ion-content>
 
+
+<app-add-to-group
+  *ngIf="showAddToGroup"
+  [convId]="chat?.id"
+  [name]="contact?.name || chat?.contacts__name || 'this contact'"
+  (saved)="loadGroups()"
+  (closed)="showAddToGroup = false"
+></app-add-to-group>
 
 <!-- ========================================= -->
 <!-- FULL SCREEN IMAGE VIEWER -->

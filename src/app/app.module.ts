@@ -19,11 +19,13 @@ import { FileOpener } from '@awesome-cordova-plugins/file-opener/ngx';
 import { SocialSharing } from '@awesome-cordova-plugins/social-sharing/ngx';
 import { FileTransfer } from '@awesome-cordova-plugins/file-transfer/ngx';
 import { File } from '@awesome-cordova-plugins/file/ngx';
+import { CallScreenComponent } from './calling/call-screen.component'; // calling
 
 
 @NgModule({
   schemas:[CUSTOM_ELEMENTS_SCHEMA],
-  declarations: [AppComponent, ChatMenuComponent],
+  // OLD: declarations: [AppComponent, ChatMenuComponent],
+  declarations: [AppComponent, ChatMenuComponent, CallScreenComponent],
   imports: [BrowserModule, IonicModule.forRoot(), AppRoutingModule, ReactiveFormsModule,FormsModule, HttpClientModule],
   providers: [{ provide: RouteReuseStrategy, useClass: IonicRouteStrategy }, StatusBar, Keyboard, Camera,AppVersion,InAppBrowser,FileOpener,SocialSharing,FileTransfer,File,
     { provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true } // 👈 add this

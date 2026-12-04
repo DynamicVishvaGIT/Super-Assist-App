@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Common } from './common';
 import { catchError, EMPTY, retry, throwError } from 'rxjs';
@@ -43,6 +43,43 @@ export class Api {
       retry(1),
       catchError(this.errorHandler)
     )
+  }
+
+  close_conversation(conv_id: string | number) {
+    return this.httpClient.get(this.baseUrl + 'close_conversation?conv_id=' + encodeURIComponent(String(conv_id)))
+    .pipe(
+      catchError(this.errorHandler)
+    )
+  }
+
+  // ---- Customer groups (same endpoints as the web "Add to group" popup) ----
+  contact_groups(conv_id: string | number) {
+    return this.httpClient.get(this.baseUrl + 'contact_groups?conv_id=' + encodeURIComponent(String(conv_id)))
+    .pipe(
+      catchError(err => this.serverMessage(err))
+    )
+  }
+
+  create_empty_group(grouping_name: string) {
+    const body = new HttpParams().set('grouping_name', grouping_name);
+    return this.httpClient.post(this.baseUrl + 'create_empty_group', body)
+    .pipe(
+      catchError(err => this.serverMessage(err))
+    )
+  }
+
+  add_contact_to_groups(conv_id: string | number, group_ids: number[]) {
+    let body = new HttpParams().set('conv_id', String(conv_id));
+    // repeated keys (group_ids=1&group_ids=2), as the server expects
+    group_ids.forEach(id => body = body.append('group_ids', String(id)));
+    return this.httpClient.post(this.baseUrl + 'add_contact_to_groups', body)
+    .pipe(
+      catchError(err => this.serverMessage(err))
+    )
+  }
+
+  private serverMessage(error: any) {
+    return error?.error?.message ? throwError(() => error.error.message) : this.errorHandler(error);
   }
 
   load_contacts() {

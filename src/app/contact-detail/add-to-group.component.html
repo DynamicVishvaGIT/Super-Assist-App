@@ -1,0 +1,83 @@
+<div class="a2g" [class.closing]="closing" [style.bottom.px]="keyboardGap">
+  <div class="a2g-backdrop" (click)="close()"></div>
+
+  <section class="a2g-sheet" role="dialog" aria-modal="true" aria-label="Add to group">
+    <div class="a2g-grab"></div>
+
+    <header class="a2g-head">
+      <span class="a2g-head-ico"><ion-icon name="people-outline"></ion-icon></span>
+      <div class="a2g-head-text">
+        <h3>Add to group</h3>
+        <p>Select one or more groups to add {{ name }}.</p>
+      </div>
+      <button type="button" class="a2g-x" aria-label="Close" (click)="close()">
+        <ion-icon name="close-outline"></ion-icon>
+      </button>
+    </header>
+
+    <label class="a2g-search">
+      <ion-icon name="search-outline"></ion-icon>
+      <input type="search" placeholder="Search groups..." [(ngModel)]="search" autocomplete="off">
+    </label>
+
+    <div class="a2g-tools">
+      <button type="button" class="a2g-new" [class.open]="showNew" (click)="toggleNew()">
+        <ion-icon name="add-outline"></ion-icon> Create New Group
+      </button>
+      <button type="button" class="a2g-all" [disabled]="!selectable.length" (click)="toggleAll()">
+        <span class="a2g-box" [class.on]="allSelected"><ion-icon name="checkmark-outline"></ion-icon></span>
+        Select All
+      </button>
+    </div>
+
+    <div class="a2g-create" [class.open]="showNew">
+      <div class="a2g-create-in">
+        <input #newName type="text" maxlength="100" placeholder="New group name, e.g. Navratri Customers"
+               [(ngModel)]="newGroupName" (keydown.enter)="create()" [tabindex]="showNew ? 0 : -1">
+        <div class="a2g-create-actions">
+          <button type="button" class="a2g-btn primary small" [disabled]="creating" (click)="create()" [tabindex]="showNew ? 0 : -1">
+            <ion-spinner name="crescent" *ngIf="creating"></ion-spinner>
+            <span *ngIf="!creating">Create</span>
+          </button>
+          <button type="button" class="a2g-btn ghost small" (click)="toggleNew(false)" [tabindex]="showNew ? 0 : -1">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="a2g-list" #list>
+      <div class="a2g-note" *ngIf="loading"><ion-spinner name="crescent"></ion-spinner> Loading groups...</div>
+
+      <div class="a2g-note" *ngIf="loadError">
+        <span>{{ loadError }}</span>
+        <button type="button" class="a2g-btn ghost small" (click)="load()">Retry</button>
+      </div>
+
+      <ng-container *ngIf="!loading && !loadError">
+        <div class="a2g-note" *ngIf="!visible.length">
+          {{ groups.length ? 'No groups match your search.' : 'No groups yet. Create your first group.' }}
+        </div>
+
+        <button type="button" class="a2g-item" *ngFor="let group of visible; trackBy: trackById"
+                [class.on]="group.is_member || selected.has(group.id)" [class.member]="group.is_member"
+                [disabled]="group.is_member" (click)="toggle(group)">
+          <span class="a2g-item-ico" [style.background]="look(group).bg" [style.color]="look(group).fg">
+            <ion-icon [name]="look(group).icon"></ion-icon>
+          </span>
+          <span class="a2g-item-text">
+            <b>{{ group.title }}</b>
+            <small>{{ countText(group) }}</small>
+          </span>
+          <span class="a2g-box" [class.on]="group.is_member || selected.has(group.id)"><ion-icon name="checkmark-outline"></ion-icon></span>
+        </button>
+      </ng-container>
+    </div>
+
+    <footer class="a2g-foot">
+      <button type="button" class="a2g-btn ghost" (click)="close()">Cancel</button>
+      <button type="button" class="a2g-btn primary" [disabled]="!selected.size || saving" (click)="save()">
+        <ion-spinner name="crescent" *ngIf="saving"></ion-spinner>
+        <span *ngIf="!saving">Add to Group{{ selected.size ? ' (' + selected.size + ')' : '' }}</span>
+      </button>
+    </footer>
+  </section>
+</div>

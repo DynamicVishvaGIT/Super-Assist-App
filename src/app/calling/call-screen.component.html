@@ -1,0 +1,63 @@
+<div class="cs" *ngIf="view" [class.cs--closing]="!open" [attr.data-state]="view.state"
+     role="dialog" aria-modal="true" aria-label="WhatsApp voice call">
+
+  <div class="cs-top">
+    <span class="cs-dot"></span>
+    <span>WhatsApp voice call</span>
+  </div>
+
+  <div class="cs-body">
+    <div class="cs-avatar-wrap" [class.cs-avatar-wrap--ringing]="view.state === 'incoming' || view.state === 'connecting' || view.state === 'ringing'">
+      <span class="cs-ring"></span>
+      <span class="cs-ring"></span>
+      <span class="cs-ring"></span>
+      <div class="cs-avatar">{{ initials }}</div>
+    </div>
+
+    <h2 class="cs-name">{{ view.name || view.number || 'Customer' }}</h2>
+    <p class="cs-number" *ngIf="view.number">+{{ view.number }}</p>
+
+    <div class="cs-timer" *ngIf="view.state === 'connected'">{{ duration }}</div>
+
+    <div class="cs-bars" *ngIf="view.state === 'connected'" [class.cs-bars--muted]="view.muted" aria-hidden="true">
+      <span *ngFor="let b of bars"></span>
+    </div>
+
+    <!-- re-created on every change of text so it slides in again -->
+    <ng-container *ngFor="let text of [view.message]">
+      <div class="cs-status" *ngIf="view.state !== 'connected'" aria-live="polite">{{ text }}</div>
+    </ng-container>
+  </div>
+
+  <div class="cs-controls" *ngIf="view.state === 'incoming'">
+    <div class="cs-control">
+      <button type="button" class="cs-btn cs-btn--end" (click)="decline()" aria-label="Decline call">
+        <ion-icon name="call"></ion-icon>
+      </button>
+      <span>Decline</span>
+    </div>
+    <div class="cs-control">
+      <button type="button" class="cs-btn cs-btn--accept" (click)="accept()" aria-label="Accept call">
+        <ion-icon name="call"></ion-icon>
+      </button>
+      <span>Accept</span>
+    </div>
+  </div>
+
+  <div class="cs-controls" *ngIf="live">
+    <div class="cs-control" *ngIf="view.state === 'connected'">
+      <button type="button" class="cs-btn" [class.cs-btn--on]="view.muted" (click)="toggleMute()"
+              [attr.aria-label]="view.muted ? 'Unmute microphone' : 'Mute microphone'" [attr.aria-pressed]="view.muted">
+        <ion-icon [name]="view.muted ? 'mic-off' : 'mic'"></ion-icon>
+      </button>
+      <span>{{ view.muted ? 'Unmute' : 'Mute' }}</span>
+    </div>
+
+    <div class="cs-control">
+      <button type="button" class="cs-btn cs-btn--end" (click)="hangUp()" aria-label="End call">
+        <ion-icon name="call"></ion-icon>
+      </button>
+      <span>End call</span>
+    </div>
+  </div>
+</div>

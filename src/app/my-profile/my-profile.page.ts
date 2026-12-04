@@ -1,3 +1,4 @@
+import { Theme, ThemeMode } from '../theme';
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { Camera, CameraOptions, PictureSourceType } from '@awesome-cordova-plugins/camera/ngx';
@@ -43,7 +44,13 @@ export class MyProfilePage implements OnInit {
   appVersionText = '';        // real app version (from config.xml via the AppVersion plugin)
   profileLoading = true;      // shows placeholder lines instead of a full-screen loader
 
-  constructor(
+  readonly themeOptions: { mode: ThemeMode; label: string; icon: string }[] = [
+    { mode: 'light', label: 'Light', icon: 'sunny-outline' },
+    { mode: 'dark', label: 'Dark', icon: 'moon-outline' },
+    { mode: 'system', label: 'Default', icon: 'phone-portrait-outline' },
+  ];
+
+  constructor(public theme: Theme, 
     private router: Router, 
     private actionSheetCtrl: ActionSheetController, 
     private camera: Camera, 
@@ -136,29 +143,49 @@ export class MyProfilePage implements OnInit {
   showMenuSheet = false;
   menuClosing = false;
 
-  presentMenuOptions() {
+  menuTop = 56;
+
+  /** Badge under the name, from USER_TYPE of the logged-in user ("owner" is shown as Admin, like the web) */
+  get roleLabel(): string {
+    const type = String(this.currentUser?.USER_TYPE || '').trim();
+    if (!type) { return ''; }
+    return type.toLowerCase() === 'owner' ? 'Admin' : type.replace(/_/g, ' ');
+  }
+  private menuBackSub?: { unsubscribe(): void };      // Android back closes the dropdown
+
+  presentMenuOptions(event?: Event) {
+    // place the dropdown just under the three dots (works with any status bar / notch height)
+    const button = event?.currentTarget as HTMLElement | undefined;
+    if (button) {
+      this.menuTop = Math.round(button.getBoundingClientRect().bottom) + 2;
+    }
     this.menuClosing = false;
     this.showMenuSheet = true;
-    document.body.classList.add('sa-sheet-open');     // slides the tab bar away (global.scss)
+    // OLD (bottom sheet): document.body.classList.add('sa-sheet-open');
+    this.menuBackSub?.unsubscribe();
+    this.menuBackSub = this.platform.backButton.subscribeWithPriority(9999, () => this.closeMenuSheet());
   }
 
   closeMenuSheet(after?: () => void) {
     if (!this.showMenuSheet || this.menuClosing) { return; }
     this.menuClosing = true;                          // play the slide-down animation first
+    this.menuBackSub?.unsubscribe();
     setTimeout(() => {
       this.showMenuSheet = false;
       this.menuClosing = false;
       document.body.classList.remove('sa-sheet-open');
       after?.();
-    }, 260);
+    }, 160);                                          // OLD: 260 (sheet)
   }
 
   /** Same as the old sheet: Logout logs out straight away */
   onMenuLogout() {
-    this.closeMenuSheet(() => this.logout());
+    // OLD (logged out without asking): this.closeMenuSheet(() => this.logout());
+    this.closeMenuSheet(() => this.confirmLogout());
   }
 
   ionViewWillLeave() {
+    this.menuBackSub?.unsubscribe();
     this.showMenuSheet = false;
     this.menuClosing = false;
     document.body.classList.remove('sa-sheet-open');
@@ -309,7 +336,8 @@ export class MyProfilePage implements OnInit {
   /** (item 6) visible Log out row asks first, then uses the existing logout() */
   async confirmLogout() {
     const alert = await this.alertCtrl.create({
-      header: 'Log out',
+      cssClass: ['sa-swal', 'sa-swal--question'],
+      header: 'Log out?',
       message: 'Are you sure you want to log out?',
       buttons: [
         { text: 'Cancel', role: 'cancel', cssClass: 'alert-button-no' },

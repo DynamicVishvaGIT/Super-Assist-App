@@ -1662,3 +1662,139 @@ ion-refresher-content {
 //   .cancel-btn,
 //   .submit-btn { transition: none; }
 // }
+
+
+/* =========================================================
+   v3 LOOK (web-like): fonts, darker text, wordmark, AI button,
+   highlighted chat. These rules override the ones above;
+   remove / comment out this block to get the previous look.
+   ========================================================= */
+
+.hp-wordmark {
+  margin: 0;
+  display: flex;
+  align-items: center;
+
+  img {
+    display: block;
+    height: 29px;
+    width: auto;
+    max-width: 100%;
+    margin-top: 3px;   // optical centring: the letters have descenders
+  }
+}
+
+.hp-search { --color: #{$ink}; font-weight: 500; }
+
+.hp-filter-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0 0;
+
+  .hp-tabs { flex: 1; min-width: 0; margin: 0; }
+}
+
+.hp-ai-btn {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1.5px solid #5cc48f;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.2s $ease-back;
+
+  svg { width: 31px; height: 31px; }
+  &:active { transform: scale(0.9); }
+
+  .hp-ai-grey { stroke: #55585d; stroke-width: 2; }
+  .hp-ai-green { stroke: #4caf3f; stroke-width: 2; }
+  .hp-ai-dots-grey { stroke: #55585d; stroke-width: 1.8; }
+  .hp-ai-dots-green { stroke: #4caf3f; stroke-width: 1.8; }
+  .hp-ai-spark { fill: #4caf3f; transform-origin: center; transform-box: fill-box; animation: hp-spark 2.4s ease-in-out infinite; }
+  .hp-ai-spark--big { animation-delay: 0.6s; }
+}
+
+@keyframes hp-spark { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(0.65); opacity: 0.55; } }
+@media (prefers-reduced-motion: reduce) { .hp-ai-btn .hp-ai-spark { animation: none; } }
+
+.hp-tabs { background: #eef0f2; }
+.hp-tab { height: 36px; color: #374151; font-weight: 600; }
+.hp-tab--active { color: #{$ink}; font-weight: 700; }
+
+/* stronger, clearer list text */
+.hp-name {
+  font-family: 'Manrope', 'Inter', sans-serif;
+  font-size: 16.5px;
+  font-weight: 700;
+  letter-spacing: -0.1px;
+  color: #101418;
+
+  &.hp-unread { font-weight: 800; }
+}
+
+.hp-msg {
+  color: #4b5563;
+  font-size: 14px;
+  font-weight: 500;
+
+  &.hp-unread { color: #1f2937; font-weight: 600; }
+}
+
+.hp-time { color: #5f6773; font-weight: 500; }
+.hp-time--unread { color: #{$green-deep}; font-weight: 700; }
+.hp-avatar-face { font-family: 'Manrope', 'Inter', sans-serif; font-weight: 800; }
+.hp-window--expired { color: #b4232a; }
+.hp-window--ok { color: #00704a; }
+
+/* rounded rows; the opened / long-pressed chat gets a mint background and a green bar */
+.hp-chat {
+  --padding-start: 8px;
+  position: relative;
+  margin: 2px 8px;
+  border-radius: 16px;
+  overflow: hidden;
+
+  &::after {
+    content: '';
+    position: absolute;
+    z-index: 2;
+    left: 0;
+    top: 12px;
+    bottom: 12px;
+    width: 4px;
+    border-radius: 0 4px 4px 0;
+    background: #1f6f5c;
+    transform: scaleY(0);
+    transition: transform 0.25s $ease-out;
+    pointer-events: none;
+  }
+
+  &.hp-chat--active,
+  &.selected {
+    --background: #e9f4ef;
+    --background-hover: #e9f4ef;
+
+    &::after { transform: scaleY(1); }
+    .hp-chat-info { border-bottom-color: transparent; }
+  }
+}
+
+.hp-chat-info { padding-right: 12px; }
+
+/* v3.1: sizes matched to the web list (name 15px semibold, rows 66px) */
+.hp-chat { --min-height: 66px; margin: 1px 8px; border-radius: 14px; }
+.hp-chat::after { top: 10px; bottom: 10px; }
+.hp-avatar { flex-basis: 46px; width: 46px; height: 46px; margin-right: 12px; }
+.hp-avatar-face { font-size: 15px; font-weight: 700; }
+.hp-name { font-family: 'Inter', sans-serif; font-size: 15px; font-weight: 600; letter-spacing: 0; }
+.hp-name.hp-unread { font-weight: 700; }
+.hp-msg { font-size: 13.5px; font-weight: 400; }
+.hp-msg.hp-unread { font-weight: 600; }
+.hp-time { font-size: 11.5px; }
+.hp-line1 { margin-bottom: 3px; }

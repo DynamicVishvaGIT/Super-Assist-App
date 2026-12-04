@@ -1,0 +1,253 @@
+/* WhatsApp voice call screen. Plain CSS (transform / opacity animations) for Android and iOS. */
+
+$green: #00a95b;
+$error: #e5383b;
+$ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+$ease-back: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+.cs {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: calc(18px + env(safe-area-inset-top, 0px)) 24px calc(36px + env(safe-area-inset-bottom, 0px));
+  color: #fff;
+  background:
+    radial-gradient(90% 45% at 50% 38%, rgba(86, 185, 82, 0.28), transparent 70%),
+    linear-gradient(165deg, #0f4d3a 0%, #0a3328 55%, #061d18 100%);
+  animation: cs-up 0.42s $ease-out both;
+  user-select: none;
+
+  &--closing {
+    animation: cs-down 0.32s ease-in both;
+    pointer-events: none;
+  }
+}
+
+.cs-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.1);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
+
+.cs-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #6ee7a0;
+  animation: cs-blink 1.4s ease-in-out infinite;
+}
+
+.cs-body {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+/* ---------- Avatar + ringing waves ---------- */
+
+.cs-avatar-wrap {
+  position: relative;
+  width: 132px;
+  height: 132px;
+  margin-bottom: 46px;
+}
+
+.cs-avatar {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(145deg, #e9fbf1, #bfead2);
+  color: #0b5a3f;
+  font-size: 44px;
+  font-weight: 700;
+  box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.08), 0 18px 40px rgba(0, 0, 0, 0.35);
+  animation: cs-pop 0.55s $ease-back both;
+}
+
+.cs-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid rgba(110, 231, 160, 0.6);
+  opacity: 0;
+}
+
+.cs-avatar-wrap--ringing .cs-ring {
+  animation: cs-wave 2.4s $ease-out infinite;
+
+  &:nth-child(2) { animation-delay: 0.8s; }
+  &:nth-child(3) { animation-delay: 1.6s; }
+}
+
+.cs-name {
+  margin: 0;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.cs-number {
+  margin: 6px 0 0;
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 15px;
+}
+
+.cs-status {
+  margin-top: 22px;
+  max-width: 100%;
+  padding: 9px 18px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.12);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  animation: cs-fade 0.3s $ease-out both;
+}
+
+.cs[data-state='declined'] .cs-status,
+.cs[data-state='failed'] .cs-status {
+  background: #fdecec;
+  color: #b4232a;
+}
+
+/* ---------- Connected: timer + voice bars ---------- */
+
+.cs-timer {
+  margin-top: 22px;
+  font-size: 34px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 1px;
+  animation: cs-fade 0.3s $ease-out both;
+}
+
+.cs-bars {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  margin-top: 14px;
+
+  span {
+    width: 5px;
+    height: 100%;
+    border-radius: 3px;
+    background: #6ee7a0;
+    transform: scaleY(0.25);
+    animation: cs-bar 1s ease-in-out infinite;
+
+    &:nth-child(2) { animation-delay: 0.15s; }
+    &:nth-child(3) { animation-delay: 0.3s; }
+    &:nth-child(4) { animation-delay: 0.45s; }
+    &:nth-child(5) { animation-delay: 0.2s; }
+  }
+
+  &--muted span {
+    animation: none;
+    background: rgba(255, 255, 255, 0.35);
+  }
+}
+
+/* ---------- Controls ---------- */
+
+.cs-controls {
+  display: flex;
+  justify-content: center;
+  gap: 48px;
+}
+
+.cs-control {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.85);
+  animation: cs-fade 0.35s $ease-out both;
+}
+
+.cs-btn {
+  width: 68px;
+  height: 68px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.25s $ease-back, background 0.2s ease;
+
+  ion-icon { font-size: 28px; }
+  &:active { transform: scale(0.9); }
+
+  &--on {
+    background: #fff;
+    color: #0a3328;
+    animation: cs-pop 0.35s $ease-back;
+  }
+
+  &--end {
+    background: $error;
+    box-shadow: 0 12px 26px rgba(229, 56, 59, 0.45);
+
+    ion-icon { transform: rotate(135deg); }
+  }
+}
+
+/* incoming: green Accept button with a gentle bounce */
+.cs-btn--accept {
+  background: $green;
+  box-shadow: 0 12px 26px rgba(0, 169, 91, 0.45);
+  animation: cs-nudge 1.2s ease-in-out infinite;
+}
+
+@keyframes cs-nudge { 0%, 60%, 100% { transform: none; } 70% { transform: translateY(-8px); } 80% { transform: none; } 90% { transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .cs-btn--accept { animation: none; } }
+
+/* short screens (small phones, landscape) */
+@media (max-height: 560px) {
+  .cs-avatar-wrap { width: 84px; height: 84px; margin-bottom: 16px; }
+  .cs-avatar { font-size: 28px; }
+  .cs-status, .cs-timer { margin-top: 10px; }
+  .cs-bars { display: none; }
+}
+
+@keyframes cs-up { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes cs-down { from { transform: none; opacity: 1; } to { transform: translateY(100%); opacity: 0.4; } }
+@keyframes cs-wave { 0% { transform: scale(1); opacity: 0.8; } 100% { transform: scale(1.6); opacity: 0; } }
+@keyframes cs-pop { from { transform: scale(0.8); } to { transform: scale(1); } }
+@keyframes cs-fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes cs-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+@keyframes cs-bar { 0%, 100% { transform: scaleY(0.25); } 50% { transform: scaleY(1); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .cs, .cs--closing, .cs-dot, .cs-avatar, .cs-ring, .cs-status, .cs-timer, .cs-bars span, .cs-control, .cs-btn--on {
+    animation: none !important;
+  }
+  .cs--closing { opacity: 0; }
+}

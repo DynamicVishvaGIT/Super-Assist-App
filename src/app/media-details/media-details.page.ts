@@ -1130,6 +1130,7 @@ export class MediaDetailsPage implements OnInit {
     const alert =
       await this.alertController.create({
   
+        cssClass: ['sa-swal', 'sa-swal--question'],
         header: 'Open Document',
   
         buttons: [
@@ -1175,6 +1176,7 @@ export class MediaDetailsPage implements OnInit {
   
           {
             text: 'Cancel',
+            cssClass: 'sa-swal-cancel',
             role: 'cancel'
           }
   

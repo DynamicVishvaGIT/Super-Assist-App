@@ -7,6 +7,7 @@ import { IonicModule } from '@ionic/angular';
 import { ContactDetailPageRoutingModule } from './contact-detail-routing.module';
 
 import { ContactDetailPage } from './contact-detail.page';
+import { AddToGroupComponent } from './add-to-group.component';
 
 @NgModule({
   imports: [
@@ -15,6 +16,6 @@ import { ContactDetailPage } from './contact-detail.page';
     IonicModule,
     ContactDetailPageRoutingModule
   ],
-  declarations: [ContactDetailPage]
+  declarations: [ContactDetailPage, AddToGroupComponent]
 })
 export class ContactDetailPageModule {}

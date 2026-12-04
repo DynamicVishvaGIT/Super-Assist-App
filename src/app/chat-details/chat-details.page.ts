@@ -4,6 +4,7 @@ import { ActionSheetController, AlertController, IonContent, ModalController, Pl
 import { environment } from '../../environments/environment';
 import { ChatMenuComponent } from '../chat-menu/chat-menu.component';
 import { filter, Subject, Subscription, takeUntil } from 'rxjs';
+import { SipService } from '../calling/sip.service'; // calling
 import { Api } from '../api';
 import { Common } from '../common';
 import { User } from '../user';
@@ -139,7 +140,9 @@ readonly emojiList: string[] = [
 ];
 
 
-  constructor(private router: Router, private modalCtrl: ModalController,private actionSheetCtrl: ActionSheetController,private alertCtrl: AlertController,
+  constructor(
+    public sip: SipService, // calling
+    private router: Router, private modalCtrl: ModalController,private actionSheetCtrl: ActionSheetController,private alertCtrl: AlertController,
     private toastCtrl: ToastController, private userService: User, private commonService: Common, private apiService: Api, private platform: Platform,
     private chatWebSocket: ChatWebsocket) { 
     this._unsubscribeAll = new Subject();
@@ -153,12 +156,50 @@ readonly emojiList: string[] = [
   }
 
   private windowTimer: any;
+  private now = Date.now();
+
+  /** 24h reply window shown in the header: time left, or Expired. */
+  get replyWindow(): { label: string; level: 'ok' | 'warn' | 'expired' } {
+    const last = this.chat?.last_in_message_at ? new Date(this.chat.last_in_message_at).getTime() : NaN;
+    const left = last + 24 * 3600000 - this.now;
+    if (isNaN(left) || left <= 0) { return { label: 'Reply window closed', level: 'expired' }; }
+    const minutes = Math.floor(left / 60000);
+    return { label: `${Math.floor(minutes / 60)}h ${minutes % 60}m left`, level: left <= 5 * 3600000 ? 'warn' : 'ok' };
+  }
+
+  /** Same action as the web app's "Close chat" button; asks first. */
+  async confirmCloseChat() {
+    const alert = await this.alertCtrl.create({
+      cssClass: 'sa-swal',                 // sweet-alert look (global.scss)
+      header: 'Close chat?',
+      message: `The chat with ${this.contactName || 'this customer'} will be closed.`,
+      buttons: [
+        { text: 'Cancel', role: 'cancel', cssClass: 'sa-swal-cancel' },
+        { text: 'Yes, close it', role: 'destructive', cssClass: 'sa-swal-confirm', handler: () => this.closeChat() },
+      ],
+    });
+    await alert.present();
+  }
+
+  private closeChat() {
+    this.apiService.close_conversation(this.chat.id)
+      .pipe(takeUntil(this._unsubscribeAll))
+      .subscribe({
+        next: (response: any) => {
+          this.commonService.showToastMessage(response?.message || 'Chat closed', 'toast-success', '', 2500);
+          this.router.navigateByUrl('home');
+        },
+        error: (error: any) => this.commonService.showToastMessage(
+          typeof error === 'string' ? error : 'Unable to close the chat.', 'toast-error', '', 3000),
+      });
+  }
 
   ngOnInit() {
     // Subscribe once
     this.subscribeToWebSocket();
     // Re-check the 24h window every 30s so the expired bar appears while the chat is open
     this.windowTimer = setInterval(() => {
+      this.now = Date.now();
       if (this.chat) { this.checkConversationWindow(this.chat.last_in_message_at); }
     }, 30000);
     this.router.events.pipe(
@@ -396,6 +437,7 @@ private handleWebSocketEvent(event: any): void {
   }
 
   get_message_list(showLoader: boolean = true) {
+    this.now = Date.now();
     if (showLoader) {
       this.loading = true;
       this.commonService.presentLoading();
@@ -1818,6 +1860,17 @@ async openMessageActions(msg: ChatMessage) {
 
 goToTemplate() {
   this.router.navigateByUrl('select-template');
+}
+
+// calling: WhatsApp voice call (call back)
+startCall() {
+  if (!this.chat?.id) { return; }
+  if (this.chat.can_call === false) {
+    this.commonService.showToastMessage(
+      'Call back is not available for this customer right now.', 'toast-error', '', 3500);
+    return;
+  }
+  this.sip.start(this.chat.id, this.contactName);
 }
 
 ionViewDidEnter() {

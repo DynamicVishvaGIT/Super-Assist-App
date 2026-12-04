@@ -25,6 +25,8 @@ export class HomePage implements OnInit, OnDestroy {
   chats: any = [];
   filteredChats: any = [];
   searchText: string = '';
+  /** Last opened chat, highlighted in the list (like the web inbox) */
+  activeChatId: any = null;
   allChats: any[] = []; 
   activeFilter: string = ''; // 'all' | 'unread' | 'read' | 'favorites' ('' behaves like 'all')
 
@@ -461,7 +463,13 @@ export class HomePage implements OnInit, OnDestroy {
     }, 10);
   }
 
+  /** Same as the web app's AI button */
+  aiAssist() {
+    this.commonService.showToastMessage('AI assist is coming soon', 'toast-success', '', 2000);
+  }
+
   goToChatDetails(chat: any) { console.log(chat)
+    this.activeChatId = this.trackChat(this.filteredChats.indexOf(chat), chat);
     // Opening the chat calls message_list, which resets the server count; mirror that locally right away
     chat.unread_count = 0;
     this.allChats = [...this.allChats];

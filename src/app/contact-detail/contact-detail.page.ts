@@ -2,7 +2,8 @@ import {
   Component,
   OnInit,
   HostListener,
-  OnDestroy
+  OnDestroy,
+  ViewChild
 } from '@angular/core';
 
 import { NavigationEnd, Router } from '@angular/router';
@@ -12,6 +13,7 @@ import { User } from '../user';
 import { Common } from '../common';
 import { Api } from '../api';
 import { Platform } from '@ionic/angular';
+import { AddToGroupComponent } from './add-to-group.component';
 
 interface ContactMedia {
   type: string;
@@ -68,6 +70,17 @@ export class ContactDetailPage implements OnInit, OnDestroy {
   };
 
   loading = false;
+
+  // =================================================
+  // CUSTOMER DETAILS / GROUPS
+  // =================================================
+
+  customerSince = '';
+  memberGroups: string[] = [];
+  groupsLoading = false;
+  showAddToGroup = false;
+
+  @ViewChild(AddToGroupComponent) addToGroup?: AddToGroupComponent;
 
   // =================================================
   // IMAGE VIEWER
@@ -175,7 +188,12 @@ export class ContactDetailPage implements OnInit, OnDestroy {
      */
     if (this.chat?.id) {
 
+      this.showAddToGroup = false;
+      this.customerSince = '';
+      this.memberGroups = [];
       this.customer_details();
+      this.loadCustomerSince();
+      this.loadGroups();
 
     } else {
 
@@ -191,7 +209,10 @@ export class ContactDetailPage implements OnInit, OnDestroy {
 
   ionViewDidEnter() {
     this.backButtonSub = this.platform.backButton.subscribeWithPriority(9999, () => {
-      if(this.selectedImage){
+      if(this.showAddToGroup){
+        this.addToGroup?.close();
+      }
+      else if(this.selectedImage){
         this.closeMedia();
       }
       else{
@@ -202,6 +223,8 @@ export class ContactDetailPage implements OnInit, OnDestroy {
   }
 
   ionViewWillLeave() {
+    this.showAddToGroup = false;
+
     if (this.backButtonSub) {
       this.backButtonSub.unsubscribe();
     }
@@ -909,6 +932,63 @@ export class ContactDetailPage implements OnInit, OnDestroy {
 });
 
 }
+  // =================================================
+  // GROUPS
+  // =================================================
+
+  loadGroups(): void {
+    const id = this.chat?.id;
+    if (!id) {
+      return;
+    }
+    this.groupsLoading = true;
+    this.apiService.contact_groups(id)
+      .pipe(takeUntil(this._unsubscribeAll))
+      .subscribe({
+        next: (res: any) => {
+          if (this.chat?.id !== id) {
+            return;
+          }
+          this.memberGroups = (res?.data || []).filter((g: any) => g.is_member).map((g: any) => g.title);
+          this.groupsLoading = false;
+        },
+        error: () => this.groupsLoading = false
+      });
+  }
+
+  // "Customer since" comes with message_list (the web side panel reads it from there)
+  loadCustomerSince(): void {
+    const id = this.chat?.id;
+    this.apiService.message_list(id)
+      .pipe(takeUntil(this._unsubscribeAll))
+      .subscribe({
+        next: (res: any) => {
+          if (this.chat?.id === id) {
+            this.customerSince = String(res?.customer_since || res?.data?.customer_since || '');
+          }
+        },
+        error: () => {}
+      });
+  }
+
+  // names from the groups list, else whatever customer_details sent
+  get shownGroups(): string[] {
+    return this.memberGroups.length
+      ? this.memberGroups
+      : (this.contact.groups || []).map((g: any) => typeof g === 'string' ? g : g?.title || g?.label || g?.name).filter(Boolean);
+  }
+
+  // only Indian numbers are labelled; nothing is guessed for others
+  get country(): string {
+    const digits = String(this.contact.mobile_no || this.chat?.contacts__wa_id || '').replace(/\D/g, '');
+    return digits.length === 12 && digits.startsWith('91') ? 'India' : '';
+  }
+
+  openAddToGroup(): void {
+    if (this.chat?.id) {
+      this.showAddToGroup = true;
+    }
+  }
 }
 // import {
 //   Component,
@@ -1627,4 +1707,4 @@ export class ContactDetailPage implements OnInit, OnDestroy {
 
 //   }
 
-// }
+// 

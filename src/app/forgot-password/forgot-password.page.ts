@@ -1,3 +1,4 @@
+import { applySystemBars } from '../theme';
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 // import { ToastController } from '@ionic/angular';
@@ -52,8 +53,14 @@ export class ForgotPasswordPage implements OnInit {
   private setStatusBar(color: string) {
     this.platform.ready().then(() => {
       if (!this.platform.is('hybrid')) { return; }
+      // dark theme: this page is dark too, so keep the dark bars
+      if (document.documentElement.classList.contains('sa-dark')) { applySystemBars(true); return; }
       try {
         this.statusBar.backgroundColorByHexString(color);
+        // Android 15+ ignores the call above, so colour the native strip too
+        if (this.platform.is('android')) {
+          (window as any).cordova?.exec(null, null, 'EdgeInsets', 'setStatusBarColor', [color]);
+        }
         this.statusBar.styleDefault();
       } catch (e) { /* plugin unavailable */ }
     });
