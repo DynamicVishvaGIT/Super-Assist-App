@@ -26,14 +26,13 @@
         <span class="cdh-dot"></span>{{ recipientNo }}
       </div>
     </div>
-
     <div class="cdh-actions">
-      <!-- calling: grey when the server says call back is not allowed -->
       <button type="button" class="cdh-btn" *ngIf="sip.enabled && chat?.id"
         [class.cdh-btn--off]="chat?.can_call === false" (click)="startCall()" aria-label="WhatsApp voice call">
         <ion-icon name="call-outline"></ion-icon>
       </button>
 
+      <!-- OLD: separate ⓘ and close-chat icons (now inside the ⋮ menu)
       <button type="button" class="cdh-btn" (click)="openContactDetail()" aria-label="Customer details">
         <ion-icon name="information-circle-outline"></ion-icon>
       </button>
@@ -45,6 +44,10 @@
           <circle cx="17" cy="16.5" r="4.5" />
           <path d="m15.2 16.6 1.3 1.3 2.4-2.5" />
         </svg>
+      </button>
+      -->
+      <button type="button" class="cdh-btn" (click)="openChatMenu($event)" aria-label="Options" aria-haspopup="menu">
+        <ion-icon name="ellipsis-vertical"></ion-icon>
       </button>
     </div>
   </div>
@@ -102,6 +105,27 @@
 <!-- OLD v2 (Phase 1):
 <ion-content #content class="chat-bg">
 -->
+
+<!-- ================= ⋮ CHAT OPTIONS DROPDOWN (same look as Settings) ================= -->
+<div class="cm-layer" *ngIf="chatMenuOpen" [class.closing]="chatMenuClosing">
+  <div class="cm-backdrop" (click)="closeChatMenu()"></div>
+  <div class="cm" role="menu" aria-label="Options" [style.top.px]="chatMenuTop">
+    <div class="cm-user">
+      <span class="cm-avatar">{{ getInitials(contactName) }}</span>
+      <span class="cm-who">
+        <b>{{ contactName }}</b>
+        <small *ngIf="recipientNo">{{ recipientNo }}</small>
+      </span>
+    </div>
+    <button type="button" class="cm-item" role="menuitem" (click)="chatMenuAction('details')">
+      <span class="cm-ico"><ion-icon name="person-outline"></ion-icon></span> Customer details
+    </button>
+    <button type="button" class="cm-item danger" role="menuitem" *ngIf="chat?.id" (click)="chatMenuAction('close')">
+      <span class="cm-ico"><ion-icon name="checkmark-done-outline"></ion-icon></span> Close chat
+    </button>
+  </div>
+</div>
+
 <ion-content #content class="chat-bg" [scrollEvents]="true" (ionScroll)="onChatScroll()">
 
   <!-- ===== LOADING (shaped like chat bubbles) ===== -->

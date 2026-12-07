@@ -1880,7 +1880,40 @@ ionViewDidEnter() {
   });
 }
 
+// ===== ⋮ options dropdown =====
+chatMenuOpen = false;
+chatMenuClosing = false;
+chatMenuTop = 56;
+private chatMenuBackSub?: { unsubscribe(): void };
+
+openChatMenu(event?: Event) {
+  const button = event?.currentTarget as HTMLElement | undefined;
+  if (button) { this.chatMenuTop = Math.round(button.getBoundingClientRect().bottom) + 2; }
+  this.chatMenuClosing = false;
+  this.chatMenuOpen = true;
+  this.chatMenuBackSub?.unsubscribe();
+  this.chatMenuBackSub = this.platform.backButton.subscribeWithPriority(10000, () => this.closeChatMenu());
+}
+
+closeChatMenu(after?: () => void) {
+  if (!this.chatMenuOpen || this.chatMenuClosing) { return; }
+  this.chatMenuClosing = true;
+  this.chatMenuBackSub?.unsubscribe();
+  setTimeout(() => {
+    this.chatMenuOpen = false;
+    this.chatMenuClosing = false;
+    after?.();
+  }, 160);
+}
+
+chatMenuAction(action: 'details' | 'close') {
+  this.closeChatMenu(() => action === 'details' ? this.openContactDetail() : this.confirmCloseChat());
+}
+
 ionViewWillLeave() {
+  this.chatMenuBackSub?.unsubscribe();
+  this.chatMenuOpen = false;
+  this.chatMenuClosing = false;
   if (this.backButtonSub) {
     this.backButtonSub.unsubscribe();
   }

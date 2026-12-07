@@ -9,8 +9,8 @@ import { throwError } from 'rxjs';
 })
 export class Common {
   
-  baseUrl = 'https://dvchat.dvworks.in/'; // for DV
-  // baseUrl = 'https://app.superassist.in/'; //For client
+  // baseUrl = 'https://dvchat.dvworks.in/'; // for DV
+  baseUrl = 'https://app.superassist.in/'; //For client/playstore
   fcm_token: string = 'fcm_token';
   platform_type:string='android';
   device_type: string = 'mobile';

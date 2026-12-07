@@ -85,7 +85,7 @@
     <!-- (item 16) rows fade in (only new rows, thanks to trackBy) -->
     <div
       class="cl-row"
-      [style.animation-delay.ms]="i < 12 ? i * 35 : 0">
+      [style.animation-delay.ms]="i < 12 ? i * 35 : 0" (click)="openMessageForContact(contact, $event)">
 
       <div
         class="cl-avatar"
@@ -116,8 +116,8 @@
             type="button"
             class="action-icon-btn message-btn"
             [disabled]="contact.loadingConversation"
-            (click)="openMessageForContact(contact, $event)"
-            title="Message">
+            
+            title="Message"><!--(click)="openMessageForContact(contact, $event)"-->
             <ion-spinner
               *ngIf="contact.loadingConversation"
               name="crescent">

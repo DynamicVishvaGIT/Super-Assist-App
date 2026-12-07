@@ -65,6 +65,89 @@ ion-header.chat-detail-header {
   }
 }
 
+/* Header action buttons */
+.cdh-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+/* Call and menu buttons */
+.cdh-btn {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  padding: 0;
+  margin: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: 1px solid #dce3e8;
+  border-radius: 50%;
+
+  background: #ffffff;
+  color: #3b465f;
+
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+
+  ion-icon {
+    font-size: 21px;
+  }
+
+  &:active {
+    background: #f0f4f2;
+    transform: scale(0.94);
+  }
+
+  &--off {
+    background: #f1f2f4;
+    color: #9ca3af;
+  }
+}
+
+/* Three-dot button */
+.cdh-menu-btn ion-icon {
+  font-size: 22px;
+}
+
+/* Popup menu */
+// ion-popover.chat-header-popover {
+//   --width: 205px;
+//   --background: #ffffff;
+//   --border-radius: 12px;
+//   --box-shadow: 0 5px 20px rgba(0, 0, 0, 0.16);
+
+//   ion-list {
+//     padding: 5px 0;
+//     background: #ffffff;
+//   }
+
+//   ion-item {
+//     --min-height: 46px;
+//     --padding-start: 14px;
+//     --inner-padding-end: 12px;
+//     --background: #ffffff;
+//     --background-hover: #f3f7f4;
+//     --background-activated: #edf5ef;
+
+//     ion-icon {
+//       font-size: 20px;
+//       color: #53645b;
+//       margin-right: 12px;
+//     }
+
+//     ion-label {
+//       font-size: 14px;
+//       font-weight: 500;
+//       color: #26332d;
+//     }
+//   }
+// }
+
 .avatar-circle {
   flex: 0 0 42px;
   width: 42px;
@@ -5110,4 +5193,85 @@ ion-footer.cd-footer {
   .cdh-actions { gap: 3px; margin-left: 4px; }
   .cdh-btn { width: 34px; height: 34px; }
   .cdh-meta { padding-left: 12px; }
+}
+
+/* ================= ⋮ chat options dropdown (same look as Settings) ================= */
+.cm-layer { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 1000; }
+.cm-backdrop { position: absolute; inset: 0; background: rgba(15, 23, 42, .12); animation: cm-fade .16s ease both; }
+.cm {
+  position: absolute; right: 10px; width: 252px; max-width: calc(100% - 20px); padding: 6px;
+  background: #ffffff; border: 1px solid #e6eaf0; border-radius: 16px; box-shadow: 0 14px 38px rgba(15, 23, 42, .18);
+  transform-origin: calc(100% - 18px) top; animation: cm-in .2s cubic-bezier(.34, 1.4, .64, 1) both;
+}
+.cm::before { content: ''; position: absolute; top: -6px; right: 14px; width: 11px; height: 11px; background: #ffffff; border-left: 1px solid #e6eaf0; border-top: 1px solid #e6eaf0; transform: rotate(45deg); }
+.cm-user { display: flex; align-items: center; gap: 12px; padding: 8px 8px 12px; margin-bottom: 5px; border-bottom: 1px solid #eef2f6; }
+.cm-avatar { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; background: #e6f6ee; color: #0f7a4d; font-size: 14px; font-weight: 700; }
+.cm-who { min-width: 0;
+  b, small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  b { font-size: 15px; font-weight: 700; color: #111827; }
+  small { margin-top: 2px; font-size: 12.5px; color: #64748b; }
+}
+.cm-item {
+  width: 100%; height: 50px; display: flex; align-items: center; gap: 12px; padding: 0 8px; border: none; border-radius: 10px;
+  background: transparent; font-family: inherit; font-size: 15px; font-weight: 600; color: #1f2937; text-align: left; outline: none; -webkit-tap-highlight-color: transparent;
+  &:active { background: #f1f5f9; }
+  &.danger { color: #dc2626; }
+  &.danger:active { background: #fef2f2; }
+}
+.cm-ico { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: #f1f5f9; flex-shrink: 0; font-size: 19px; }
+.cm-item.danger .cm-ico { background: #fdeeee; }
+.cm-layer.closing {
+  .cm { animation: cm-out .16s ease-in forwards; }
+  .cm-backdrop { animation: cm-fade .16s ease reverse forwards; }
+}
+@keyframes cm-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes cm-in { from { opacity: 0; transform: scale(.6) translateY(-6px); } to { opacity: 1; transform: none; } }
+@keyframes cm-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: scale(.8) translateY(-4px); } }
+
+/* ================= header v6: status chips on ONE aligned row ================= */
+.cdh-meta {
+  flex-wrap: nowrap;                 /* OLD: wrap (chips stacked and looked uneven) */
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 14px 10px;            /* OLD: 0 10px 9px 88px */
+  border-top: 1px solid rgba(100, 116, 139, 0.14);
+}
+.cdh-chip {
+  height: 26px;
+  padding: 0 10px;
+  gap: 5px;
+  border-radius: 13px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1px;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  ion-icon { font-size: 14px; flex-shrink: 0; }
+  &--ok { border: 1px solid rgba(31, 95, 78, 0.16); }
+  &--warn { border: 1px solid rgba(150, 89, 10, 0.18); }
+  &--expired { border: 1px solid rgba(180, 35, 42, 0.18); }
+  &--call { border: 1px solid rgba(61, 69, 96, 0.14); }
+}
+@media (max-width: 340px) {
+  .cdh-meta { padding-left: 10px; padding-right: 10px; gap: 6px; }
+  .cdh-chip { font-size: 11px; padding: 0 8px; }
+}
+
+/* header v6.1: chips centred (one chip sits in the middle, two chips sit together in the middle) */
+.cdh-meta {
+  justify-content: center;
+  padding: 7px 14px 9px;
+  border-top-color: rgba(100, 116, 139, 0.1);
+}
+
+/* empty conversation: card sits in the middle of the free space, never under the header */
+.cd-empty {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  align-items: center;
+  padding: 16px 24px;
+  pointer-events: none;
 }

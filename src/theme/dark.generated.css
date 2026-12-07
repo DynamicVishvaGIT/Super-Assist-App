@@ -66,6 +66,9 @@ html.sa-dark app-chat-details ion-header.chat-detail-header,html.sa-dark ion-mod
 html.sa-dark app-chat-details .cd-back-btn,html.sa-dark ion-modal .cd-back-btn{background-color:transparent!important;background-image:none!important}
 html.sa-dark app-chat-details .cd-back-btn:active,html.sa-dark ion-modal .cd-back-btn:active{background-color:rgba(0, 169, 91, 0.1)!important;background-image:none!important}
 html.sa-dark app-chat-details .cd-back-btn .back,html.sa-dark ion-modal .cd-back-btn .back{color:hsla(205, 14%, 79%, 1)!important}
+html.sa-dark app-chat-details .cdh-btn,html.sa-dark ion-modal .cdh-btn{border-color:hsla(203, 18%, 20%, 1)!important;background-color:hsla(203, 24%, 9%, 1)!important;background-image:none!important;color:hsla(205, 14%, 76%, 1)!important}
+html.sa-dark app-chat-details .cdh-btn:active,html.sa-dark ion-modal .cdh-btn:active{background-color:hsla(203, 24%, 13%, 1)!important;background-image:none!important}
+html.sa-dark app-chat-details .cdh-btn--off,html.sa-dark ion-modal .cdh-btn--off{background-color:hsla(203, 24%, 13%, 1)!important;background-image:none!important;color:#9ca3af!important}
 html.sa-dark app-chat-details .avatar-circle,html.sa-dark ion-modal .avatar-circle{background-color:hsla(148, 38%, 17%, 1)!important;background-image:none!important;color:hsla(152, 70%, 70%, 1)!important}
 html.sa-dark app-chat-details .chat-user .name,html.sa-dark ion-modal .chat-user .name{color:hsla(205, 14%, 88%, 1)!important}
 html.sa-dark app-chat-details .chat-user .status,html.sa-dark ion-modal .chat-user .status{color:hsla(205, 14%, 68%, 1)!important}
@@ -178,6 +181,25 @@ html.sa-dark app-chat-details .cdh-chip--ok,html.sa-dark ion-modal .cdh-chip--ok
 html.sa-dark app-chat-details .cdh-chip--warn,html.sa-dark ion-modal .cdh-chip--warn{background-color:hsla(44, 38%, 17%, 1)!important;background-image:none!important;color:hsla(34, 70%, 70%, 1)!important}
 html.sa-dark app-chat-details .cdh-chip--expired,html.sa-dark ion-modal .cdh-chip--expired{background-color:hsla(0, 38%, 17%, 1)!important;background-image:none!important;color:hsla(357, 67%, 70%, 1)!important}
 html.sa-dark app-chat-details .cdh-chip--call,html.sa-dark ion-modal .cdh-chip--call{background-color:hsla(218, 38%, 17%, 1)!important;background-image:none!important;color:hsla(205, 14%, 76%, 1)!important}
+html.sa-dark app-chat-details .cm-backdrop,html.sa-dark ion-modal .cm-backdrop{background-color:rgba(15, 23, 42, 0.12)!important;background-image:none!important}
+html.sa-dark app-chat-details .cm,html.sa-dark ion-modal .cm{background-color:hsla(203, 24%, 9%, 1)!important;background-image:none!important;border-color:hsla(216, 30%, 28%, 1)!important}
+html.sa-dark app-chat-details .cm::before,html.sa-dark ion-modal .cm::before{background-color:hsla(203, 24%, 9%, 1)!important;background-image:none!important;border-left-color:hsla(216, 30%, 28%, 1)!important;border-top-color:hsla(216, 30%, 28%, 1)!important}
+html.sa-dark app-chat-details .cm-user,html.sa-dark ion-modal .cm-user{border-bottom-color:hsla(210, 30%, 28%, 1)!important}
+html.sa-dark app-chat-details .cm-avatar,html.sa-dark ion-modal .cm-avatar{background-color:hsla(150, 38%, 17%, 1)!important;background-image:none!important;color:hsla(155, 70%, 70%, 1)!important}
+html.sa-dark app-chat-details .cm-who b,html.sa-dark ion-modal .cm-who b{color:hsla(221, 39%, 70%, 1)!important}
+html.sa-dark app-chat-details .cm-who small,html.sa-dark ion-modal .cm-who small{color:hsla(205, 14%, 67%, 1)!important}
+html.sa-dark app-chat-details .cm-item,html.sa-dark ion-modal .cm-item{background-color:transparent!important;background-image:none!important;color:hsla(205, 14%, 84%, 1)!important}
+html.sa-dark app-chat-details .cm-item:active,html.sa-dark ion-modal .cm-item:active{background-color:hsla(203, 24%, 12%, 1)!important;background-image:none!important}
+html.sa-dark app-chat-details .cm-item.danger,html.sa-dark ion-modal .cm-item.danger{color:#dc2626!important}
+html.sa-dark app-chat-details .cm-item.danger:active,html.sa-dark ion-modal .cm-item.danger:active{background-color:hsla(0, 38%, 17%, 1)!important;background-image:none!important}
+html.sa-dark app-chat-details .cm-ico,html.sa-dark ion-modal .cm-ico{background-color:hsla(203, 24%, 12%, 1)!important;background-image:none!important}
+html.sa-dark app-chat-details .cm-item.danger .cm-ico,html.sa-dark ion-modal .cm-item.danger .cm-ico{background-color:hsla(0, 38%, 17%, 1)!important;background-image:none!important}
+html.sa-dark app-chat-details .cdh-meta,html.sa-dark ion-modal .cdh-meta{border-top-color:rgba(100, 116, 139, 0.14)!important}
+html.sa-dark app-chat-details .cdh-chip--ok,html.sa-dark ion-modal .cdh-chip--ok{border-color:rgba(31, 95, 78, 0.16)!important}
+html.sa-dark app-chat-details .cdh-chip--warn,html.sa-dark ion-modal .cdh-chip--warn{border-color:rgba(150, 89, 10, 0.18)!important}
+html.sa-dark app-chat-details .cdh-chip--expired,html.sa-dark ion-modal .cdh-chip--expired{border-color:rgba(180, 35, 42, 0.18)!important}
+html.sa-dark app-chat-details .cdh-chip--call,html.sa-dark ion-modal .cdh-chip--call{border-color:rgba(61, 69, 96, 0.14)!important}
+html.sa-dark app-chat-details .cdh-meta,html.sa-dark ion-modal .cdh-meta{border-top-color:rgba(100, 116, 139, 0.1)!important}
 
 /* app/chat-menu/chat-menu.component.scss */
 html.sa-dark app-chat-menu .overlay,html.sa-dark ion-modal .overlay{background-color:rgba(0, 0, 0, 0.2)!important;background-image:none!important}

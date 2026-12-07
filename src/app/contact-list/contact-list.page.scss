@@ -19,6 +19,8 @@ $ease-back: cubic-bezier(0.34, 1.56, 0.64, 1);
 
 ion-header.cl-header {
   background: #ffffff;
+  box-shadow: none !important;
+  border-bottom: none !important;
 
   &::after { display: none; }
 
@@ -31,6 +33,12 @@ ion-header.cl-header {
     --padding-start: 0;
     --padding-end: 0;
   }
+}
+
+.cl-header ion-toolbar {
+  --border-width: 0 !important;
+  --border-style: none !important;
+  --box-shadow: none !important;
 }
 
 .cl-header-row {
